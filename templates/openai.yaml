@@ -1,0 +1,96 @@
+# OpenAI Provider Template for TAI (TerminalAI)
+# This template defines connection settings for OpenAI's API
+
+name: "OpenAI"
+description: "OpenAI GPT models including GPT-4, GPT-4 Turbo, and GPT-3.5 Turbo"
+base_url: "https://api.openai.com/v1"
+api_key: "${OPENAI_API_KEY}"
+request_format: "openai"
+
+# Available models (will be validated against OpenAI's actual model list)
+models:
+  - "gpt-4"
+  - "gpt-4-turbo"
+  - "gpt-4-turbo-preview"
+  - "gpt-3.5-turbo"
+  - "gpt-3.5-turbo-16k"
+
+# Default model selection
+default_model: "gpt-4"
+
+# HTTP headers required for OpenAI API
+headers:
+  Authorization: "Bearer ${api_key}"
+  Content-Type: "application/json"
+  User-Agent: "TAI-TerminalAI/0.0.1"
+
+# Request configuration
+config:
+  timeout: 30s
+  max_retries: 3
+  retry_delay: 1s
+
+# Model-specific parameters (OpenAI format)
+parameters:
+  temperature: 0.7
+  max_tokens: 2048
+  top_p: 1.0
+  frequency_penalty: 0.0
+  presence_penalty: 0.0
+
+# Rate limiting (requests per minute)
+rate_limit:
+  requests_per_minute: 60
+  tokens_per_minute: 150000
+
+# Provider-specific features
+features:
+  - "chat_completion"
+  - "streaming"
+  - "function_calling"
+  - "json_mode"
+  - "vision" # GPT-4 Vision models
+
+# Validation rules
+validation:
+  api_key_required: true
+  api_key_pattern: "^sk-[a-zA-Z0-9]{48}$"
+  models_endpoint: "/models"
+
+# Cost information (approximate, per 1K tokens)
+costs:
+  "gpt-4":
+    input: 0.03
+    output: 0.06
+  "gpt-4-turbo":
+    input: 0.01
+    output: 0.03
+  "gpt-3.5-turbo":
+    input: 0.0015
+    output: 0.002
+
+# Documentation and help
+documentation:
+  setup_url: "https://platform.openai.com/docs/quickstart"
+  api_reference: "https://platform.openai.com/docs/api-reference"
+  get_api_key: "https://platform.openai.com/account/api-keys"
+
+# Environment variables
+environment:
+  api_key: "OPENAI_API_KEY"
+  organization: "OPENAI_ORG_ID"  # Optional
+  project: "OPENAI_PROJECT_ID"   # Optional
+
+# Example usage in TAI
+examples:
+  basic_chat: |
+    tai config set provider openai
+    tai config set model gpt-4
+    tai chat
+
+  one_time_question: |
+    tai ask "Explain quantum computing in simple terms"
+
+  with_environment: |
+    export OPENAI_API_KEY=your_api_key_here
+    tai ask --provider openai --model gpt-4 "Your question"

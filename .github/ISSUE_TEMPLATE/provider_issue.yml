@@ -1,0 +1,239 @@
+name: 🔌 Provider Integration Issue
+description: Report issues with AI provider integrations (OpenAI, Anthropic, OpenRouter, Ollama, etc.)
+title: "[Provider]: "
+labels: ["provider", "integration", "triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a provider integration issue! This template helps us quickly identify and resolve problems with AI provider connections.
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: AI Provider
+      description: Which AI provider is experiencing issues?
+      options:
+        - OpenAI
+        - Anthropic
+        - OpenRouter
+        - Ollama
+        - Custom Provider
+        - Multiple Providers
+    validations:
+      required: true
+
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: Issue Type
+      description: What kind of provider issue are you experiencing?
+      options:
+        - Connection Failed
+        - Authentication Error
+        - Model Not Found
+        - Invalid Response Format
+        - Rate Limiting Issues
+        - Configuration Problem
+        - API Key Issues
+        - Timeout/Performance
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: tai-version
+    attributes:
+      label: TAI Version
+      description: What version of TAI are you using?
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: model-name
+    attributes:
+      label: Model Name
+      description: What model were you trying to use?
+      placeholder: "gpt-4, claude-3-sonnet, llama3.1:8b, etc."
+
+  - type: textarea
+    id: error-message
+    attributes:
+      label: Error Message
+      description: Please paste the complete error message you received
+      render: text
+      placeholder: |
+        Error: AI request failed: {"error":{"message":"...","code":400},"user_id":"..."}
+    validations:
+      required: true
+
+  - type: textarea
+    id: command-used
+    attributes:
+      label: Command Used
+      description: What command were you running when the error occurred?
+      render: shell
+      placeholder: |
+        tai ask "your question"
+        tai chat
+        tai providers test openai
+
+  - type: textarea
+    id: provider-config
+    attributes:
+      label: Provider Configuration
+      description: Output of `tai providers show [provider-name]` (remove sensitive information like API keys)
+      render: yaml
+      placeholder: |
+        Provider Details: openai
+        ============================
+        Status: ✅ Ready
+        Type: Built-in provider
+        Description: OpenAI GPT models
+        API Key: ✅ Configured
+        ...
+
+  - type: dropdown
+    id: api-key-status
+    attributes:
+      label: API Key Status
+      description: Is your API key properly configured?
+      options:
+        - "✅ Yes, API key is set and valid"
+        - "⚠️ API key is set but may be invalid"
+        - "❌ No API key configured"
+        - "🤷 Not sure / Not applicable (Ollama)"
+        - "🔐 Using environment variable"
+    validations:
+      required: true
+
+  - type: textarea
+    id: test-result
+    attributes:
+      label: Provider Test Result
+      description: Output of `tai providers test [provider-name]`
+      render: text
+      placeholder: |
+        Testing connection to provider: openai
+        ----------------------------------------
+        ❌ Connection test failed
+        Error: ...
+
+  - type: textarea
+    id: network-environment
+    attributes:
+      label: Network Environment
+      description: Are you behind a proxy, firewall, or have any network restrictions?
+      placeholder: |
+        - Corporate firewall: Yes/No
+        - Proxy configuration: ...
+        - VPN: Yes/No
+        - Geographic location: ...
+        - Internet connectivity: Working for other services
+
+  - type: textarea
+    id: reproduce-steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce this provider issue?
+      placeholder: |
+        1. Set up provider with `tai config set provider openai`
+        2. Export API key: `export OPENAI_API_KEY=sk-...`
+        3. Run command: `tai ask "test"`
+        4. See error: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround Found
+      description: Have you found any workarounds for this issue?
+      placeholder: |
+        - Switching to different model works
+        - Using different provider works
+        - Retrying sometimes works
+        - No workaround found
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Issue Frequency
+      description: How often does this issue occur?
+      options:
+        - Always (100% of the time)
+        - Frequently (more than 50% of the time)
+        - Sometimes (less than 50% of the time)
+        - Rarely (happened once or twice)
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-logs
+    attributes:
+      label: Additional Debug Information
+      description: Any additional logs, debug output, or relevant information
+      render: text
+      placeholder: |
+        Run with verbose flag: tai --verbose ask "test"
+
+        Any additional error logs or debug information...
+
+  - type: checkboxes
+    id: troubleshooting
+    attributes:
+      label: Troubleshooting Steps Completed
+      description: Please confirm you have tried these basic troubleshooting steps
+      options:
+        - label: I have verified my API key is correct and has sufficient credits/quota
+        - label: I have tested my internet connection and can access the provider's website
+        - label: I have tried running `tai providers test [provider-name]` to diagnose the issue
+        - label: I have checked if the issue occurs with other models from the same provider
+        - label: I have reviewed the provider's status page for any known outages
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      description: Please confirm you have completed these steps
+      options:
+        - label: I have searched existing issues to ensure this provider issue hasn't been reported before
+          required: true
+        - label: I have removed any sensitive information (full API keys, personal data) from this report
+          required: true
+        - label: I have provided the complete error message and command output
+          required: true
+        - label: I have specified which provider and model I was using
+          required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+
+        **Provider-Specific Help:**
+
+        - **OpenAI**: Check your API key at https://platform.openai.com/api-keys and billing at https://platform.openai.com/usage
+        - **Anthropic**: Verify your API key at https://console.anthropic.com/ and check usage limits
+        - **OpenRouter**: Get/check API keys at https://openrouter.ai/settings/keys and view usage
+        - **Ollama**: Ensure Ollama is running locally with `ollama list` and `ollama serve`
+
+        **Quick Diagnostics:**
+        ```bash
+        # Test provider connection
+        tai providers test [provider-name]
+
+        # Show provider configuration
+        tai providers show [provider-name]
+
+        # List all providers
+        tai providers list
+
+        # Check current configuration
+        tai config show
+        ```
+
+        Thank you for helping us improve TAI's provider integrations! 🔌

@@ -1,0 +1,225 @@
+# Ollama Provider Template for TAI (TerminalAI)
+# This template defines connection settings for Ollama local AI models
+# Ollama runs AI models locally without requiring API keys
+
+name: "Ollama"
+description: "Local AI models running through Ollama - no API key required, privacy-focused"
+base_url: "http://localhost:11434"
+api_key: ""  # No API key required for local Ollama
+request_format: "ollama"
+
+# Available models (common Ollama models - actual availability depends on local installation)
+models:
+  # Code-focused models
+  - "codellama:7b"
+  - "codellama:13b"
+  - "codellama:34b"
+  - "deepseek-coder:6.7b"
+  - "codegemma:7b"
+
+  # General purpose models
+  - "llama3.1:8b"
+  - "llama3.1:70b"
+  - "llama3.2:3b"
+  - "mistral:7b"
+  - "mixtral:8x7b"
+  - "phi3:3.8b"
+  - "qwen2.5:7b"
+
+  # Specialized models
+  - "nomic-embed-text"  # Text embeddings
+  - "llava:7b"          # Vision model
+  - "neural-chat:7b"    # Chat optimized
+
+# Default model selection
+default_model: "llama3.1:8b"
+
+# HTTP headers for Ollama API
+headers:
+  Content-Type: "application/json"
+  User-Agent: "TAI-TerminalAI/0.0.1"
+
+# Request configuration
+config:
+  timeout: 120s  # Local models may take longer
+  max_retries: 2
+  retry_delay: 3s
+
+# Model-specific parameters (Ollama format)
+parameters:
+  temperature: 0.7
+  top_k: 40
+  top_p: 0.9
+  repeat_last_n: 64
+  repeat_penalty: 1.1
+  num_predict: 2048
+
+# No rate limiting for local models
+rate_limit:
+  requests_per_minute: 1000
+  tokens_per_minute: 1000000
+
+# Provider-specific features
+features:
+  - "local_execution"
+  - "no_api_key_required"
+  - "offline_capable"
+  - "privacy_focused"
+  - "streaming"
+  - "custom_models"
+  - "vision" # llava models
+  - "embeddings" # nomic-embed-text
+
+# Validation rules
+validation:
+  api_key_required: false
+  connection_test: "http://localhost:11434/api/tags"
+  models_endpoint: "/api/tags"
+
+# Cost information (local models are free to run)
+costs:
+  note: "All models are free - only local compute resources required"
+  electricity_estimate: "Varies by hardware and model size"
+
+# Hardware requirements by model size
+hardware_requirements:
+  small_models: # 3B-7B parameters
+    ram: "8GB minimum, 16GB recommended"
+    vram: "4GB+ GPU optional but recommended"
+    cpu: "4+ cores recommended"
+
+  medium_models: # 13B-34B parameters
+    ram: "16GB minimum, 32GB recommended"
+    vram: "8GB+ GPU recommended"
+    cpu: "8+ cores recommended"
+
+  large_models: # 70B+ parameters
+    ram: "64GB+ required"
+    vram: "24GB+ GPU highly recommended"
+    cpu: "16+ cores recommended"
+
+# Documentation and help
+documentation:
+  setup_url: "https://ollama.ai/download"
+  model_library: "https://ollama.ai/library"
+  github: "https://github.com/ollama/ollama"
+  api_docs: "https://github.com/ollama/ollama/blob/main/docs/api.md"
+
+# Environment variables
+environment:
+  ollama_host: "OLLAMA_HOST"        # Default: localhost:11434
+  ollama_models: "OLLAMA_MODELS"   # Model storage directory
+  ollama_num_parallel: "OLLAMA_NUM_PARALLEL"  # Parallel requests
+  cuda_visible_devices: "CUDA_VISIBLE_DEVICES"  # GPU selection
+
+# Ollama-specific configuration
+ollama_config:
+  default_host: "localhost"
+  default_port: 11434
+  model_storage: "~/.ollama/models"
+  supports_gpu: true
+  supports_quantization: true
+  custom_models_supported: true
+
+# Installation and setup
+installation:
+  linux: |
+    curl -fsSL https://ollama.ai/install.sh | sh
+    ollama serve
+
+  macos: |
+    brew install ollama
+    ollama serve
+
+  windows: |
+    # Download from https://ollama.ai/download/windows
+    # Install and run Ollama
+
+  docker: |
+    docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
+
+# Model management commands
+model_management:
+  list_models: "ollama list"
+  pull_model: "ollama pull llama3.1:8b"
+  remove_model: "ollama rm model_name"
+  show_model_info: "ollama show llama3.1:8b"
+  create_custom: "ollama create my_model -f Modelfile"
+
+# Example usage in TAI
+examples:
+  setup_and_chat: |
+    # Install Ollama first
+    curl -fsSL https://ollama.ai/install.sh | sh
+    ollama serve
+    ollama pull llama3.1:8b
+
+    # Configure TAI
+    tai config set provider ollama
+    tai config set model llama3.1:8b
+    tai chat
+
+  pull_specific_model: |
+    ollama pull codellama:13b
+    tai ask --provider ollama --model codellama:13b "Write a Python function"
+
+  vision_model: |
+    ollama pull llava:7b
+    tai ask --provider ollama --model llava:7b "Describe this image"
+
+  large_model: |
+    # Requires significant RAM/VRAM
+    ollama pull llama3.1:70b
+    tai config set provider ollama
+    tai config set model llama3.1:70b
+
+# Troubleshooting
+troubleshooting:
+  connection_failed: "Check if Ollama is running: curl http://localhost:11434/api/tags"
+  model_not_found: "Pull the model first: ollama pull model_name"
+  slow_responses: "Consider using smaller models or adding more RAM/GPU"
+  gpu_not_used: "Check CUDA installation and CUDA_VISIBLE_DEVICES"
+
+# Model recommendations by use case
+recommendations:
+  general_chat:
+    - "llama3.1:8b"    # Good balance of quality and speed
+    - "phi3:3.8b"      # Faster, still capable
+
+  coding:
+    - "codellama:13b"  # Best for code generation
+    - "deepseek-coder:6.7b"  # Good coding performance
+
+  low_resource:
+    - "llama3.2:3b"    # Smallest capable model
+    - "phi3:3.8b"      # Efficient and fast
+
+  high_quality:
+    - "llama3.1:70b"   # Best quality if you have resources
+    - "mixtral:8x7b"   # Good quality alternative
+
+# Privacy and security notes
+privacy:
+  data_handling: "All processing happens locally - no data sent to external servers"
+  model_storage: "Models stored locally in ~/.ollama/models/"
+  network_usage: "Only for initial model downloads"
+  logging: "Local logs only, configurable"
+
+# Performance optimization
+performance_tips:
+  - "Use GPU acceleration when available (CUDA/Metal)"
+  - "Allocate sufficient RAM for model size"
+  - "Use quantized models for faster inference"
+  - "Close other applications to free up resources"
+  - "Consider SSD storage for faster model loading"
+
+# Advantages of Ollama
+advantages:
+  - "Complete privacy - no data leaves your machine"
+  - "No API costs - free to use after initial setup"
+  - "Offline capability - works without internet"
+  - "Custom model support - use fine-tuned models"
+  - "Full control over model versions"
+  - "No rate limiting"
+  - "Consistent performance"
+  - "Support for latest open-source models"

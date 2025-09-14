@@ -1,0 +1,182 @@
+# OpenRouter Provider Template for TAI (TerminalAI)
+# This template defines connection settings for OpenRouter's API
+# OpenRouter provides access to multiple AI providers through a unified API
+
+name: "OpenRouter"
+description: "Access multiple AI providers (OpenAI, Anthropic, Meta, Google, etc.) through OpenRouter's unified API"
+base_url: "https://openrouter.ai/api/v1"
+api_key: "${OPENROUTER_API_KEY}"
+request_format: "openai"  # OpenRouter uses OpenAI-compatible format
+
+# Available models (popular selections - full list at https://openrouter.ai/models)
+models:
+  # OpenAI models via OpenRouter
+  - "openai/gpt-4"
+  - "openai/gpt-4-turbo"
+  - "openai/gpt-3.5-turbo"
+  - "openai/gpt-4o"
+  - "openai/gpt-4o-mini"
+
+  # Anthropic models via OpenRouter
+  - "anthropic/claude-3-opus"
+  - "anthropic/claude-3-sonnet"
+  - "anthropic/claude-3-haiku"
+  - "anthropic/claude-3.5-sonnet"
+
+  # Meta models
+  - "meta-llama/llama-3.1-405b-instruct"
+  - "meta-llama/llama-3.1-70b-instruct"
+  - "meta-llama/llama-3.1-8b-instruct"
+
+  # Google models
+  - "google/gemini-pro"
+  - "google/gemini-pro-vision"
+
+  # Mistral models
+  - "mistralai/mistral-7b-instruct"
+  - "mistralai/mixtral-8x7b-instruct"
+  - "mistralai/mixtral-8x22b-instruct"
+
+  # Other popular models
+  - "cohere/command-r-plus"
+  - "perplexity/llama-3.1-sonar-large-128k-online"
+
+# Default model selection
+default_model: "openai/gpt-4"
+
+# HTTP headers required for OpenRouter API
+headers:
+  Authorization: "Bearer ${api_key}"
+  Content-Type: "application/json"
+  HTTP-Referer: "https://github.com/ahur-system/tai"
+  X-Title: "TAI-TerminalAI"
+  User-Agent: "TAI-TerminalAI/0.0.1"
+
+# Request configuration
+config:
+  timeout: 60s
+  max_retries: 3
+  retry_delay: 2s
+
+# Model-specific parameters (OpenAI-compatible format)
+parameters:
+  temperature: 0.7
+  max_tokens: 2048
+  top_p: 1.0
+  frequency_penalty: 0.0
+  presence_penalty: 0.0
+
+# Rate limiting (generous limits via OpenRouter)
+rate_limit:
+  requests_per_minute: 200
+  tokens_per_minute: 500000
+
+# Provider-specific features
+features:
+  - "chat_completion"
+  - "streaming"
+  - "multiple_providers"
+  - "unified_api"
+  - "cost_optimization"
+  - "fallback_models"
+  - "vision" # For vision-capable models
+
+# Validation rules
+validation:
+  api_key_required: true
+  api_key_pattern: "^sk-or-[a-zA-Z0-9]{48,}$"
+  models_endpoint: "/models"
+
+# Cost information (varies by model, approximate per 1K tokens)
+costs:
+  "openai/gpt-4":
+    input: 0.03
+    output: 0.06
+  "openai/gpt-3.5-turbo":
+    input: 0.002
+    output: 0.002
+  "anthropic/claude-3-opus":
+    input: 0.015
+    output: 0.075
+  "anthropic/claude-3-sonnet":
+    input: 0.003
+    output: 0.015
+  "meta-llama/llama-3.1-70b-instruct":
+    input: 0.0009
+    output: 0.0009
+
+# OpenRouter-specific configuration
+openrouter_config:
+  site_url: "https://github.com/ahur-system/tai"
+  app_name: "TAI (TerminalAI)"
+  fallback_models: true
+  cost_tracking: true
+  usage_analytics: true
+
+# Documentation and help
+documentation:
+  setup_url: "https://openrouter.ai/docs/quick-start"
+  api_reference: "https://openrouter.ai/docs/api"
+  get_api_key: "https://openrouter.ai/keys"
+  models_list: "https://openrouter.ai/models"
+  pricing: "https://openrouter.ai/models"
+
+# Environment variables
+environment:
+  api_key: "OPENROUTER_API_KEY"
+
+# Model categories for easier selection
+model_categories:
+  fast_and_cheap:
+    - "openai/gpt-3.5-turbo"
+    - "meta-llama/llama-3.1-8b-instruct"
+    - "mistralai/mistral-7b-instruct"
+
+  balanced:
+    - "openai/gpt-4o-mini"
+    - "anthropic/claude-3-haiku"
+    - "meta-llama/llama-3.1-70b-instruct"
+
+  high_quality:
+    - "openai/gpt-4"
+    - "anthropic/claude-3-opus"
+    - "anthropic/claude-3.5-sonnet"
+
+  specialized:
+    - "google/gemini-pro-vision"  # Vision
+    - "perplexity/llama-3.1-sonar-large-128k-online"  # Web search
+    - "cohere/command-r-plus"  # RAG optimized
+
+# Example usage in TAI
+examples:
+  basic_chat: |
+    tai config set provider openrouter
+    tai config set model openai/gpt-4
+    tai chat
+
+  cost_effective: |
+    tai config set provider openrouter
+    tai config set model openai/gpt-3.5-turbo
+    tai ask "Simple question for quick answer"
+
+  high_quality: |
+    tai ask --provider openrouter --model anthropic/claude-3-opus "Complex analysis task"
+
+  with_environment: |
+    export OPENROUTER_API_KEY=your_api_key_here
+    tai ask --provider openrouter --model meta-llama/llama-3.1-70b-instruct "Your question"
+
+  model_comparison: |
+    # Try the same question with different models
+    tai ask --provider openrouter --model openai/gpt-4 "Explain quantum computing"
+    tai ask --provider openrouter --model anthropic/claude-3-sonnet "Explain quantum computing"
+
+# Advantages of using OpenRouter
+advantages:
+  - "Access multiple AI providers through single API key"
+  - "Competitive pricing and cost optimization"
+  - "Fallback to alternative models if primary is unavailable"
+  - "Unified OpenAI-compatible API format"
+  - "No need to manage multiple API keys"
+  - "Real-time pricing and availability"
+  - "Support for latest models from all major providers"

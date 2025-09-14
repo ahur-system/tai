@@ -1,0 +1,64 @@
+# Zed editor configuration (AI-only)
+.zed/
+
+# AI development tracking (AI-only)
+.instructions/
+
+# Go build artifacts
+tai
+*.exe
+*.dll
+*.so
+*.dylib
+dist/
+build/
+
+# Go module cache
+go.sum
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Local development
+*.log
+*.tmp
+.env
+.env.local
+
+# Package build artifacts
+*.deb
+*.rpm
+*.pkg.tar.xz
+```
+
+**Answer to your Zed question:**
+
+**YES**, Zed will still be able to read `.zed/` and `.instructions/` directories even though they're in `.gitignore`. Here's why:
+
+1. **Zed reads local files** - It accesses files from your local filesystem, not from Git
+2. **`.gitignore` only affects Git** - It tells Git to ignore files/directories, but doesn't hide them from other programs
+3. **Files still exist locally** - `.gitignore` doesn't delete files, it just excludes them from Git tracking
+
+So:
+- ✅ **Zed can read** `.zed/settings.json` for project configuration
+- ✅ **Zed can read** `.instructions/context.md` for AI context
+- ❌ **Git won't track** these directories (which is what we want)
+- ❌ **Files won't be pushed** to GitHub repository
+
+This is perfect because:
+- **`.zed/`** is editor-specific configuration (shouldn't be in repo)
+- **`.instructions/`** is AI development tracking (shouldn't be in repo)
+- **Users maintain their own** editor settings and AI context locally
